@@ -43,11 +43,12 @@ class HomeController extends Controller
 
         $websiteContents = WebsiteContent::pluck('value', 'key');
 
- $banners = WebsiteBanner::where('is_active', true)
-    ->orderBy('sort_order')
-    ->orderBy('id')
-    ->take(1)
-    ->get();
+        $banners = WebsiteBanner::where('is_active', true)
+            ->orderBy('sort_order')
+            ->orderBy('id')
+            ->get()
+            ->filter(fn (WebsiteBanner $banner) => filled($banner->image))
+            ->values();
 
         return view('welcome', compact(
     'total',

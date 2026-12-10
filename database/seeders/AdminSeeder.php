@@ -15,11 +15,13 @@ class AdminSeeder extends Seeder
     {
         User::updateOrCreate(
             [
-                'email' => 'admin@test.com',
+                'username' => 'admin',
             ],
             [
                 'name' => 'Administrator',
+                'email' => 'admin@bpmsph.local',
                 'password' => Hash::make('admin123'),
+                'role' => User::ROLE_SUPER_ADMIN,
             ]
         );
     }

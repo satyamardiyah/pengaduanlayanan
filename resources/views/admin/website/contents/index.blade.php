@@ -2,6 +2,22 @@
 
 @section('title', 'Kelola Konten Website')
 
+@push('styles')
+<style>
+    .banner-preview-container {
+        max-width: 600px;
+        position: relative;
+    }
+    .banner-preview-img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+        border-radius: 10px;
+        border: 1px solid #dee2e6;
+    }
+</style>
+@endpush
+
 @section('content')
 <div class="container-fluid py-4">
 
@@ -64,48 +80,72 @@
 
             <div class="card-body p-4">
                 @if($banner)
-
-                    <div class="mb-4">
-                        <label for="banner_image" class="form-label fw-semibold">
-                            Ganti Gambar Banner
-                        </label>
-
-                        <input
-                            type="file"
-                            name="banner_image"
-                            id="banner_image"
-                            class="form-control"
-                            accept=".jpg,.jpeg,.png,.webp"
-                        >
-
-                        <small class="text-muted">
-                            Format JPG, JPEG, PNG, atau WEBP.
-                            Maksimal 3 MB. Kosongkan jika tidak ingin mengganti gambar.
-                        </small>
-                    </div>
-
                     @php
                         $bannerUrl = str_starts_with($banner->image, 'img/')
                             ? asset($banner->image)
                             : \Illuminate\Support\Facades\Storage::disk('public')->url($banner->image);
                     @endphp
 
-                    <div>
+                    <div class="mb-4">
                         <label class="form-label fw-semibold">
                             Preview Banner Saat Ini
                         </label>
-
-                        <div>
+                        <div class="banner-preview-container">
                             <img
                                 src="{{ $bannerUrl }}"
                                 alt="Banner BPMSPH"
-                                style="width:100%; max-width:600px; height:220px; object-fit:cover; border-radius:10px;"
+                                id="currentBannerPreview"
+                                class="banner-preview-img"
                             >
                         </div>
                     </div>
 
+                    <div class="mb-4">
+                        <label for="banner_image" class="form-label fw-semibold">
+                            Ganti Gambar Banner
+                        </label>
+                        <input
+                            type="file"
+                            name="banner_image"
+                            id="banner_image"
+                            class="form-control"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onchange="previewImage(this, 'currentBannerPreview')"
+                        >
+                        <small class="text-muted">
+                            Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
+                            <br>
+                            <strong>Ukuran ideal banner beranda: 1920 × 600 piksel (rasio 16:5)</strong>.
+                        </small>
+                    </div>
+
                 @else
-                    <div class="alert alert-warning mb-0">
+                    <div class="mb-4">
+                        <label for="banner_image" class="form-label fw-semibold">
+                            Tambah Banner Baru
+                        </label>
+                        <input
+                            type="file"
+                            name="banner_image"
+                            id="banner_image"
+                            class="form-control"
+                            accept=".jpg,.jpeg,.png,.webp"
+                            onchange="previewImage(this, 'newBannerPreview')"
+                        >
+                        <div id="newBannerPreviewContainer" class="mt-3" style="display: none;">
+                            <label class="form-label fw-semibold">Preview Banner Baru</label>
+                            <div class="banner-preview-container">
+                                <img id="newBannerPreview" src="" class="banner-preview-img">
+                            </div>
+                        </div>
+                        <small class="text-muted">
+                            Format JPG, JPEG, PNG, atau WEBP. Maksimal 5 MB.
+                            <br>
+                            <strong>Ukuran ideal banner beranda: 1920 × 600 piksel (rasio 16:5)</strong>.
+                        </small>
+                    </div>
+
+                    <div class="alert alert-warning mb-0" id="noBannerAlert">
                         Belum ada banner. Banner perlu ditambahkan terlebih dahulu.
                     </div>
                 @endif
@@ -179,3 +219,45 @@
     </form>
 </div>
 @endsection
+
+@push('scripts')
+<script>
+    function previewImage(input, previewId) {
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const previewImg = document.getElementById(previewId);
+                if (previewImg) {
+                    previewImg.src = e.target.result;
+                }
+                const container = document.getElementById('newBannerPreviewContainer');
+                if (container) {
+                    container.style.display = 'block';
+                }
+                const alertBox = document.getElementById('noBannerAlert');
+                if (alertBox) {
+                    alertBox.style.display = 'none';
+                }
+            }
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const fileInput = document.getElementById('banner_image');
+
+        // Handle form submit - validasi bahwa ada data (konten atau banner)
+        document.getElementById('website-content-form').addEventListener('submit', function (e) {
+            const hasContentChanges = Array.from(document.querySelectorAll('input[name^="contents["], textarea[name^="contents["]'))
+                .some(el => el.value !== el.defaultValue);
+
+            const hasBanner = fileInput && fileInput.files.length > 0;
+
+            if (!hasContentChanges && !hasBanner) {
+                e.preventDefault();
+                alert('Tidak ada perubahan yang perlu disimpan.');
+            }
+        });
+    });
+</script>
+@endpush

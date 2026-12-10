@@ -33,7 +33,7 @@ class WebsiteContentController extends Controller
                 'nullable',
                 'image',
                 'mimes:jpg,jpeg,png,webp',
-                'max:3072',
+                'max:5120',
             ],
         ]);
 
@@ -55,28 +55,35 @@ class WebsiteContentController extends Controller
             }
         }
 
-        // Ganti banner hanya jika admin memilih gambar baru
+        // Ganti banner dengan upload standar
         if ($request->hasFile('banner_image')) {
             $banner = WebsiteBanner::orderBy('sort_order')
                 ->orderBy('id')
                 ->first();
 
-            if ($banner) {
-                if (
-                    $banner->image &&
-                    str_starts_with($banner->image, 'website-banners/')
-                ) {
-                    Storage::disk('public')->delete($banner->image);
-                }
-
-                $banner->update([
-                    'image' => $request->file('banner_image')
-                        ->store('website-banners', 'public'),
+            if (!$banner) {
+                $banner = WebsiteBanner::create([
+                    'title' => 'Banner Utama',
+                    'image' => '',
                     'is_active' => true,
+                    'sort_order' => 0,
                 ]);
-
-                $hasChanges = true;
             }
+
+            if (
+                $banner->image &&
+                str_starts_with($banner->image, 'website-banners/')
+            ) {
+                Storage::disk('public')->delete($banner->image);
+            }
+
+            $banner->update([
+                'image' => $request->file('banner_image')
+                    ->store('website-banners', 'public'),
+                'is_active' => true,
+            ]);
+
+            $hasChanges = true;
         }
 
         $message = $hasChanges

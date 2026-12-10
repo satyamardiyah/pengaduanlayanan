@@ -136,6 +136,15 @@ document.addEventListener('DOMContentLoaded', function () {
         if (shouldUpdateHistory && window.location.hash !== url.hash) {
             window.history.pushState(null, '', url.hash);
         }
+        navigation.querySelectorAll('.bpmsph-nav-links a').forEach(function (link) {
+    const linkUrl = new URL(link.href, window.location.href);
+
+    const isActive = linkUrl.hash
+        ? linkUrl.hash === url.hash
+        : !url.hash && linkUrl.pathname === url.pathname;
+
+    link.classList.toggle('is-active', isActive);
+});
 
         scrollToSection(target);
 
